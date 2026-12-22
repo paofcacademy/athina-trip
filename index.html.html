@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAO FC Academies Kalamata • Αποστολή Αθήνα</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pao: {
+                            deep: '#14532D',
+                            medium: '#166534',
+                            light: '#DCFCE7',
+                            accent: '#15803D',
+                            border: '#BBF7D0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Ομαλή εμφάνιση για τις καρτέλες */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Εφέ δόνησης σε λάθος PIN */
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        /* Επισήμανση αποτελέσματος αναζήτησης */
+        .highlight-card {
+            border-color: #166534 !important;
+            box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.18), 0 8px 20px -4px rgba(20, 83, 45, 0.12) !important;
+            background-color: #F0FDF4 !important;
+        }
+        /* Απόκρυψη scrollbar στα tabs αν χρειαστεί */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- =========================================================
+         1. ΟΘΟΝΗ ΚΛΕΙΔΩΜΑΤΟΣ ΜΕ PIN (Initial Screen)
+         ========================================================= -->
+    <div id="pin-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-pao-deep via-pao-medium to-emerald-900">
+        <div id="pin-card" class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-7 sm:p-8 border border-white/20 text-center">
+            <!-- Έμβλημα / Τριφύλλι SVG -->
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-pao-light flex items-center justify-center mb-5 shadow-inner border border-pao-border">
+                <svg class="w-9 h-9 text-pao-deep" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2.5C10.1 2.5 8.5 4.1 8.5 6c0 1.2.6 2.3 1.5 2.9-.9.6-2 1-3.2 1-1.9 0-3.5 1.6-3.5 3.5S4.9 17 6.8 17c1.6 0 3-.9 3.6-2.3-.3 2.5-1.1 4.8-2.4 6.8l1.6 1c1.5-2.2 2.4-4.7 2.8-7.4.4 2.7 1.3 5.2 2.8 7.4l1.6-1c-1.3-2-2.1-4.3-2.4-6.8.6 1.4 2 2.3 3.6 2.3 1.9 0 3.5-1.6 3.5-3.5S19.1 9.9 17.2 9.9c-1.2 0-2.3-.4-3.2-1 .9-.6 1.5-1.7 1.5-2.9 0-1.9-1.6-3.5-3.5-3.5z"/>
+                </svg>
+            </div>
+
+            <h1 class="text-xl sm:text-2xl font-extrabold text-pao-deep tracking-tight">
+                PAO FC Academies<br>Kalamata
+            </h1>
+            <p class="mt-2 text-sm font-medium text-slate-500">
+                Αποστολή Αθήνα • Μετακίνηση &amp; Διαμονή
+            </p>
+
+            <form id="pin-form" class="mt-7 space-y-4" autocomplete="off">
+                <div class="text-left">
+                    <label for="pin-input" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5 ml-1">
+                        Κωδικός Πρόσβασης
+                    </label>
+                    <input
+                        id="pin-input"
+                        type="password"
+                        inputmode="numeric"
+                        maxlength="8"
+                        placeholder="Εισάγετε τον κωδικό πρόσβασης"
+                        class="w-full px-4 py-3.5 text-center text-lg font-bold tracking-[0.25em] rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 placeholder:tracking-normal placeholder:font-normal placeholder:text-sm focus:outline-none focus:border-pao-medium focus:bg-white transition"
+                        required
+                    >
+                </div>
+
+                <!-- Μήνυμα σφάλματος -->
+                <p id="pin-error" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl py-2 px-3">
+                    Λάθος κωδικός πρόσβασης
+                </p>
+
+                <button
+                    type="submit"
+                    class="w-full py-3.5 px-5 rounded-2xl bg-pao-deep hover:bg-pao-medium active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-pao-deep/25 transition cursor-pointer"
+                >
+                    Είσοδος
+                </button>
+            </form>
+
+            <p class="mt-6 text-xs text-slate-400">
+                Περιορισμένη πρόσβαση για τα μέλη της αποστολής.
+            </p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         2. ΚΥΡΙΑ ΕΦΑΡΜΟΓΗ / DASHBOARD (Μετά το ξεκλείδωμα)
+         ========================================================= -->
+    <div id="app-dashboard" class="hidden flex-1 flex-col">
+
+        <!-- Κορυφαία Επικεφαλίδα -->
+        <header class="bg-pao-deep text-white shadow-md">
+            <div class="max-w-3xl mx-auto px-4 pt-5 pb-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 border border-white/20">
+                            <svg class="w-6 h-6 text-pao-light" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2.5C10.1 2.5 8.5 4.1 8.5 6c0 1.2.6 2.3 1.5 2.9-.9.6-2 1-3.2 1-1.9 0-3.5 1.6-3.5 3.5S4.9 17 6.8 17c1.6 0 3-.9 3.6-2.3-.3 2.5-1.1 4.8-2.4 6.8l1.6 1c1.5-2.2 2.4-4.7 2.8-7.4.4 2.7 1.3 5.2 2.8 7.4l1.6-1c-1.3-2-2.1-4.3-2.4-6.8.6 1.4 2 2.3 3.6 2.3 1.9 0 3.5-1.6 3.5-3.5S19.1 9.9 17.2 9.9c-1.2 0-2.3-.4-3.2-1 .9-.6 1.5-1.7 1.5-2.9 0-1.9-1.6-3.5-3.5-3.5z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="text-lg sm:text-xl font-extrabold leading-tight truncate">
+                                PAO FC Academies Kalamata
+                            </h1>
+                            <p class="text-xs sm:text-sm text-pao-light/90 font-medium truncate">
+                                Πρόγραμμα Μετακίνησης &amp; Διαμονής (Αθήνα)
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Κουμπί Κλειδώματος -->
+                    <button
+                        id="lock-btn"
+                        type="button"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-xs font-semibold text-white transition cursor-pointer"
+                        title="Κλείδωμα εφαρμογής"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>Κλείδωμα</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sticky Tabs & Αναζήτηση -->
+        <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+            <div class="max-w-3xl mx-auto px-4 pt-3 pb-3 space-y-3">
+                <!-- Tabs -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl" role="tablist">
+                    <button
+                        id="tab-transport"
+                        type="button"
+                        role="tab"
+                        aria-selected="true"
+                        class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition bg-pao-deep text-white shadow-sm cursor-pointer"
+                    >
+                        <span>🚗</span>
+                        <span>Μετακίνηση</span>
+                    </button>
+                    <button
+                        id="tab-accommodation"
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-pao-deep cursor-pointer"
+                    >
+                        <span>🛏️</span>
+                        <span>Διαμονή</span>
+                    </button>
+                </div>
+
+                <!-- Αναζήτηση -->
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                    <input
+                        id="search-input"
+                        type="search"
+                        placeholder="Αναζήτηση ονόματος ή ομάδας..."
+                        class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-pao-medium focus:bg-white transition"
+                    >
+                    <button
+                        id="clear-search"
+                        type="button"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold px-1.5 py-0.5 rounded-md bg-slate-200/70"
+                        aria-label="Καθαρισμός αναζήτησης"
+                    >
+                        ✕
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Κύριο Περιεχόμενο -->
+        <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-12">
+
+            <!-- =========================================
+                 ΚΑΡΤΕΛΑ 1: ΜΕΤΑΚΙΝΗΣΗ
+                 ========================================= -->
+            <section id="panel-transport" class="fade-in space-y-6">
+                <!-- Summary Badge -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pao-light border border-pao-border text-pao-deep text-xs sm:text-sm font-bold">
+                        <span>📋</span>
+                        <span>Σύνολο: 8 οχήματα • 32–33 άτομα</span>
+                    </div>
+                    <span id="transport-search-status" class="hidden text-xs font-semibold text-pao-medium"></span>
+                </div>
+
+                <!-- Container που γεμίζει δυναμικά από το JavaScript (για εύκολη επεξεργασία) -->
+                <div id="transport-sections" class="space-y-6"></div>
+            </section>
+
+            <!-- =========================================
+                 ΚΑΡΤΕΛΑ 2: ΔΙΑΜΟΝΗ
+                 ========================================= -->
+            <section id="panel-accommodation" class="hidden fade-in space-y-5">
+                <!-- Summary Badge -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pao-light border border-pao-border text-pao-deep text-xs sm:text-sm font-bold">
+                        <span>🏨</span>
+                        <span>Σύνολο: 5 δωμάτια • 29 άτομα</span>
+                    </div>
+                    <span id="accommodation-search-status" class="hidden text-xs font-semibold text-pao-medium"></span>
+                </div>
+
+                <!-- Container Δωματίων -->
+                <div id="rooms-list" class="grid grid-cols-1 gap-3.5"></div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-auto border-t border-slate-200 bg-white py-4 px-4 text-center">
+            <p class="text-xs text-slate-500 font-medium">
+                PAO FC Academies Kalamata • Αποστολή Αθήνα
+            </p>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         3. ΔΕΔΟΜΕΝΑ & ΛΟΓΙΚΗ (ΕΥΚΟΛΗ ΕΠΕΞΕΡΓΑΣΙΑ ΕΔΩ)
+         ========================================================= -->
+    <script>
+        /**
+         * ΡΥΘΜΙΣΗ ΚΩΔΙΚΟΥ ΠΡΟΣΒΑΣΗΣ (PIN)
+         * Αλλάξτε το '1908' παρακάτω όποτε θέλετε νέο κωδικό.
+         */
+        const ACCESS_PIN = '1908';
+
+        /**
+         * ΔΕΔΟΜΕΝΑ ΜΕΤΑΚΙΝΗΣΗΣ
+         * Εδώ μπορείτε να προσθέσετε, να αφαιρέσετε ή να αλλάξετε ονόματα.
+         */
+        const TRANSPORT_SECTIONS = [
+            {
+                title: '1. Οικογενειακά Αυτοκίνητα (Αναχώρηση μαζί)',
+                badge: '3 οχήματα',
+                items: [
+                    {
+                        number: 1,
+                        title: 'Οικ. Άλκη Θανάση',
+                        details: 'Οικογενειακό αυτοκίνητο',
+                        count: '4 άτομα'
+                    },
+                    {
+                        number: 2,
+                        title: 'Οικ. Χατζηπαναγιώτη',
+                        details: 'Οικογενειακό αυτοκίνητο',
+                        count: '4 άτομα'
+                    },
+                    {
+                        number: 3,
+                        title: 'Οικ. Νέμπιαη',
+                        details: 'Οικογενειακό αυτοκίνητο',
+                        count: '3 άτομα'
+                    }
+                ]
+            },
+            {
+                title: '2. Ζευγαρώματα',
+                badge: '4 οχήματα',
+                items: [
+                    {
+                        number: 4,
+                        title: 'Αυτ. κας Χριστίνας',
+                        details: 'κα Χριστίνα + παιδί, κα Τζένη + παιδί',
+                        count: '4 άτομα'
+                    },
+                    {
+                        number: 5,
+                        title: 'Αυτ. Γιώργου Κουτσογιάννη',
+                        details: 'Γιώργος Κουτσοφούρης, η γυναίκα του & τα παιδιά τους',
+                        count: '5 άτομα'
+                    },
+                    {
+                        number: 6,
+                        title: 'Αυτ. Coach Αντώνη',
+                        details: 'Coach Αντώνης, Coach Αναστασία, Χάρης & Απόστολος',
+                        count: '4 άτομα'
+                    },
+                    {
+                        number: 7,
+                        title: 'Αυτ. Παναγιώτη',
+                        details: 'Εγώ, η γυναίκα μου, ο γιος μου & 2 ασυνόδευτα',
+                        count: '5 άτομα'
+                    }
+                ]
+            },
+            {
+                title: '3. Χωριστή Αναχώρηση',
+                badge: '1 όχημα',
+                items: [
+                    {
+                        number: 8,
+                        title: 'Οικ. Δημήτρη Χαβαλίνα',
+                        details: 'Άλλη ώρα αναχώρησης',
+                        count: '3–4 άτομα'
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * ΔΕΔΟΜΕΝΑ ΔΙΑΜΟΝΗΣ (ΔΩΜΑΤΙΑ)
+         * Συμπληρωμένα ακριβώς με βάση την κατανομή από τις φωτογραφίες.
+         */
+        const ROOMS_DATA = [
+            {
+                name: '1ο Εφτάρι Δωμάτιο',
+                capacity: 'Σύνολο: 7 άτομα',
+                guests: [
+                    'Οικογένεια Χατζηπαναγιώτη (4 άτομα)',
+                    'Οικογένεια Νέμπιαη (3 άτομα)'
+                ]
+            },
+            {
+                name: '2ο Εφτάρι Δωμάτιο',
+                capacity: 'Σύνολο: 8 άτομα',
+                guests: [
+                    'Κυρία Χριστίνα (2 άτομα)',
+                    'Κυρία Τζένη (2 άτομα)',
+                    'Μιλένα (3 άτομα)',
+                    'Coach Αναστασία (1 άτομο)'
+                ]
+            },
+            {
+                name: '1ο Πεντάρι Δωμάτιο',
+                capacity: 'Σύνολο: 5 άτομα',
+                guests: [
+                    'Κατσόγιαννης (2 άτομα)',
+                    'Κουτραφούρης (3 άτομα)'
+                ]
+            },
+            {
+                name: '2ο Πεντάρι Δωμάτιο',
+                capacity: 'Σύνολο: 5 άτομα',
+                guests: [
+                    'Coach Αντώνης',
+                    'Εγώ (Παναγιώτης)',
+                    'Χάρης με Απόστολο',
+                    'Σπιράλντο'
+                ]
+            },
+            {
+                name: 'Τριάρι Δωμάτιο',
+                capacity: 'Σύνολο: 4 άτομα',
+                guests: [
+                    'Οικογένεια Άλκη Θανάση'
+                ]
+            }
+        ];
+
+        // --- Στοιχεία DOM ---
+        const pinScreen = document.getElementById('pin-screen');
+        const pinCard = document.getElementById('pin-card');
+        const pinForm = document.getElementById('pin-form');
+        const pinInput = document.getElementById('pin-input');
+        const pinError = document.getElementById('pin-error');
+        const appDashboard = document.getElementById('app-dashboard');
+        const lockBtn = document.getElementById('lock-btn');
+
+        const tabTransport = document.getElementById('tab-transport');
+        const tabAccommodation = document.getElementById('tab-accommodation');
+        const panelTransport = document.getElementById('panel-transport');
+        const panelAccommodation = document.getElementById('panel-accommodation');
+
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+        const transportSectionsEl = document.getElementById('transport-sections');
+        const roomsListEl = document.getElementById('rooms-list');
+        const transportStatusEl = document.getElementById('transport-search-status');
+        const accommodationStatusEl = document.getElementById('accommodation-search-status');
+
+        let activeTab = 'transport';
+
+        // --- Κανονικοποίηση ελληνικών για έξυπνη αναζήτηση (αγνοεί τόνους & πεζά/κεφαλαία) ---
+        function normalizeGreek(str) {
+            return str
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        // --- Απόδοση καρτελών Μετακίνησης ---
+        function renderTransport() {
+            transportSectionsEl.innerHTML = '';
+
+            TRANSPORT_SECTIONS.forEach(section => {
+                const sectionEl = document.createElement('div');
+                sectionEl.className = 'space-y-3';
+
+                sectionEl.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <h2 class="text-sm sm:text-base font-extrabold text-pao-deep">
+                            ${section.title}
+                        </h2>
+                        <span class="text-[11px] font-semibold text-slate-500 bg-slate-200/70 px-2.5 py-0.5 rounded-full shrink-0">
+                            ${section.badge}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3">
+                        ${section.items.map(item => `
+                            <article class="searchable-card bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm transition-all duration-200"
+                                     data-search="${normalizeGreek(item.title + ' ' + item.details + ' ' + item.count)}">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="flex items-start gap-3 min-w-0">
+                                        <span class="w-8 h-8 rounded-xl bg-pao-deep text-white text-sm font-extrabold flex items-center justify-center shrink-0 shadow-sm">
+                                            ${item.number}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <h3 class="text-base font-bold text-slate-900 leading-snug">
+                                                ${item.title}
+                                            </h3>
+                                            <p class="mt-1 text-sm text-slate-600 leading-relaxed">
+                                                ${item.details}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full bg-pao-light text-pao-deep border border-pao-border text-xs font-bold whitespace-nowrap">
+                                        ${item.count}
+                                    </span>
+                                </div>
+                            </article>
+                        `).join('')}
+                    </div>
+                `;
+
+                transportSectionsEl.appendChild(sectionEl);
+            });
+        }
+
+        // --- Απόδοση καρτελών Διαμονής ---
+        function renderRooms() {
+            roomsListEl.innerHTML = '';
+
+            ROOMS_DATA.forEach((room, index) => {
+                const hasGuests = Array.isArray(room.guests) && room.guests.length > 0;
+                const guestsText = hasGuests ? room.guests.join(' • ') : 'Θα συμπληρωθεί η λίστα...';
+
+                const card = document.createElement('article');
+                card.className = 'searchable-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all duration-200';
+                card.dataset.search = normalizeGreek(room.name + ' ' + room.capacity + ' ' + guestsText);
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-pao-light text-pao-deep border border-pao-border text-sm font-extrabold flex items-center justify-center shrink-0">
+                                ${index + 1}
+                            </span>
+                            <h3 class="text-base font-bold text-slate-900 truncate">
+                                ${room.name}
+                            </h3>
+                        </div>
+                        <span class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full bg-pao-deep text-white text-xs font-bold whitespace-nowrap">
+                            ${room.capacity}
+                        </span>
+                    </div>
+                    ${hasGuests
+                        ? `<ul class="space-y-1.5 pl-1">
+                             ${room.guests.map(g => `
+                               <li class="flex items-center gap-2 text-sm text-slate-700">
+                                 <span class="w-1.5 h-1.5 rounded-full bg-pao-medium shrink-0"></span>
+                                 <span>${g}</span>
+                               </li>
+                             `).join('')}
+                           </ul>
+                           <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end">
+                             <span class="text-xs font-semibold text-pao-medium">${room.capacity}</span>
+                           </div>`
+                        : `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3.5 py-3 text-sm text-slate-400 italic">
+                             Θα συμπληρωθεί η λίστα...
+                           </div>`
+                    }
+                `;
+
+                roomsListEl.appendChild(card);
+            });
+        }
+
+        // --- Εναλλαγή Καρτελών (Tabs) ---
+        function switchTab(tab) {
+            activeTab = tab;
+            if (tab === 'transport') {
+                tabTransport.classList.add('bg-pao-deep', 'text-white', 'shadow-sm');
+                tabTransport.classList.remove('text-slate-600');
+                tabTransport.setAttribute('aria-selected', 'true');
+
+                tabAccommodation.classList.remove('bg-pao-deep', 'text-white', 'shadow-sm');
+                tabAccommodation.classList.add('text-slate-600');
+                tabAccommodation.setAttribute('aria-selected', 'false');
+
+                panelTransport.classList.remove('hidden');
+                panelAccommodation.classList.add('hidden');
+            } else {
+                tabAccommodation.classList.add('bg-pao-deep', 'text-white', 'shadow-sm');
+                tabAccommodation.classList.remove('text-slate-600');
+                tabAccommodation.setAttribute('aria-selected', 'true');
+
+                tabTransport.classList.remove('bg-pao-deep', 'text-white', 'shadow-sm');
+                tabTransport.classList.add('text-slate-600');
+                tabTransport.setAttribute('aria-selected', 'false');
+
+                panelAccommodation.classList.remove('hidden');
+                panelTransport.classList.add('hidden');
+            }
+            applySearch();
+        }
+
+        tabTransport.addEventListener('click', () => switchTab('transport'));
+        tabAccommodation.addEventListener('click', () => switchTab('accommodation'));
+
+        // --- Λογική Αναζήτησης & Επισήμανσης ---
+        function applySearch() {
+            const rawQuery = searchInput.value.trim();
+            const query = normalizeGreek(rawQuery);
+
+            clearSearchBtn.classList.toggle('hidden', rawQuery.length === 0);
+
+            const activePanel = activeTab === 'transport' ? panelTransport : panelAccommodation;
+            const statusEl = activeTab === 'transport' ? transportStatusEl : accommodationStatusEl;
+            const cards = activePanel.querySelectorAll('.searchable-card');
+
+            let matchCount = 0;
+
+            cards.forEach(card => {
+                if (!query) {
+                    card.classList.remove('highlight-card', 'opacity-40');
+                    return;
+                }
+                const haystack = card.dataset.search || '';
+                if (haystack.includes(query)) {
+                    card.classList.add('highlight-card');
+                    card.classList.remove('opacity-40');
+                    matchCount++;
+                } else {
+                    card.classList.remove('highlight-card');
+                    card.classList.add('opacity-40');
+                }
+            });
+
+            if (query) {
+                statusEl.classList.remove('hidden');
+                statusEl.textContent = matchCount === 0
+                    ? 'Δεν βρέθηκαν αποτελέσματα'
+                    : `Βρέθηκαν ${matchCount} επισημασμένες κάρτες`;
+            } else {
+                statusEl.classList.add('hidden');
+                statusEl.textContent = '';
+            }
+        }
+
+        searchInput.addEventListener('input', applySearch);
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            applySearch();
+            searchInput.focus();
+        });
+
+        // --- Ξεκλείδωμα & Κλείδωμα με PIN ---
+        function unlockApp() {
+            pinScreen.classList.add('hidden');
+            appDashboard.classList.remove('hidden');
+            appDashboard.classList.add('flex');
+            pinError.classList.add('hidden');
+            pinInput.value = '';
+            try {
+                sessionStorage.setItem('pao_trip_unlocked', '1');
+            } catch (e) {}
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function lockApp() {
+            appDashboard.classList.add('hidden');
+            appDashboard.classList.remove('flex');
+            pinScreen.classList.remove('hidden');
+            pinError.classList.add('hidden');
+            pinInput.value = '';
+            searchInput.value = '';
+            applySearch();
+            try {
+                sessionStorage.removeItem('pao_trip_unlocked');
+            } catch (e) {}
+            setTimeout(() => pinInput.focus(), 100);
+        }
+
+        pinForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const enteredPin = pinInput.value.trim();
+
+            if (enteredPin === ACCESS_PIN) {
+                unlockApp();
+            } else {
+                pinError.classList.remove('hidden');
+                pinCard.classList.remove('shake');
+                void pinCard.offsetWidth; // Επανεκκίνηση animation
+                pinCard.classList.add('shake');
+                pinInput.select();
+            }
+        });
+
+        lockBtn.addEventListener('click', lockApp);
+
+        // --- Αρχικοποίηση ---
+        renderTransport();
+        renderRooms();
+
+        try {
+            if (sessionStorage.getItem('pao_trip_unlocked') === '1') {
+                unlockApp();
+            }
+        } catch (e) {}
+    </script>
+</body>
+</html>
